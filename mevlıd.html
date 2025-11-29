@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karanlık Kronoloji: 18. Yaş Anısına</title>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap');
+        
+        body {
+            background-color: #000000;
+            color: #EEEEEE;
+            font-family: 'Cinzel', serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+            position: relative; /* Canvas'ın yerleşimi için */
+            overflow: hidden;
+        }
+
+        .container {
+            max-width: 90%;
+            padding: 30px 20px;
+            border: 1px solid #333333;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+            background-color: rgba(17, 17, 17, 0.8);
+            z-index: 10; /* İçeriğin Canvas'ın üstünde olması için */
+        }
+        
+        /* Canvas'ı ekranın tamamını kaplayacak şekilde ayarlama */
+        #gothicCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1; 
+            opacity: 0.1; /* Çok hafif bir arka plan efekti için */
+        }
+
+        .header {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.2);
+            text-transform: uppercase;
+        }
+
+        #current-time {
+            font-size: 3.5em;
+            font-weight: 700;
+            letter-spacing: 5px;
+            margin-bottom: 30px;
+            color: #FFFFFF;
+        }
+
+        .counter-section {
+            margin: 20px 0;
+            border-top: 1px dashed #333333;
+            padding-top: 20px;
+        }
+
+        .counter-section p {
+            font-size: 1em;
+            margin: 10px 0;
+        }
+
+        .counter-value {
+            font-size: 1.8em;
+            color: #FF0000;
+            font-weight: 700;
+        }
+
+        /* Mobil Cihazlar İçin Ayarlama */
+        @media (max-width: 600px) {
+            #current-time {
+                font-size: 2.5em;
+            }
+            .counter-value {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gothicCanvas"></canvas>
+
+    <div class="container">
+        <div class="header">
+            18. Yaşın Karanlık Gözcüsü
+        </div>
+        
+        <div id="current-time">00:00:00</div>
+
+        <div class="counter-section">
+            <p>🖤 Sevgili Olma Gecemizden Bugüne Geçen Süre (14 Kasım 2025):</p>
+            <div id="sevgili-counter" class="counter-value">...hesaplanıyor...</div>
+        </div>
+
+        <div class="counter-section">
+            <p>🕯️ Ruhlarımızın İlk Tanıştığı Günden Bugüne Geçen Süre (27 Mayıs 2025):</p>
+            <div id="tanisma-counter" class="counter-value">...hesaplanıyor...</div>
+        </div>
+    </div>
+
+    <script>
+        // TARİHLER GÜNCELLENDİ: 27 Mayıs 2025 ve 14 Kasım 2025
+        const tanismaTarihiStr = '2025-05-27T00:00:00'; 
+        const sevgiliTarihiStr = '2025-11-14T00:00:00'; 
+
+        const tanismaTarihi = new Date(tanismaTarihiStr);
+        const sevgiliTarihi = new Date(sevgiliTarihiStr);
+        
+        // --- 1. Canvas Çizim Fonksiyonu (Trigonometri Kullanımı) ---
+        const canvas = document.getElementById('gothicCanvas');
+        const ctx = canvas.getContext('2d');
+        let cornersDrawn = false; // Köşeler sadece bir kere çizilir
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            cornersDrawn = false;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function drawGothicCorner(x, y, size, angleOffset) {
+            // Trigonometrik desen çizimi (Radyal Simetri)
+            const numPoints = 8; // Yıldızın köşe sayısı
+            const outerRadius = size;
+            const innerRadius = size * 0.4;
+
+            ctx.beginPath();
+            ctx.strokeStyle = '#444444'; // Koyu gri çizgi rengi
+            ctx.lineWidth = 1;
+
+            for (let i = 0; i < numPoints * 2; i++) {
+                const radius = i % 2 === 0 ? outerRadius : innerRadius;
+                const angle = angleOffset + (Math.PI / numPoints) * i;
+                
+                // Koordinat Hesaplama: x = merkez_x + r * cos(açı), y = merkez_y + r * sin(açı)
+                const pointX = x + radius * Math.cos(angle);
+                const pointY = y + radius * Math.sin(angle);
+
+                if (i === 0) {
+                    ctx.moveTo(pointX, pointY);
+                } else {
+                    ctx.lineTo(pointX, pointY);
+                }
+            }
+            ctx.closePath();
+            ctx.stroke();
+            
+            // Unicode Kafa Simgesi Eklemek (Basit Çizim yerine)
+            ctx.font = `${size * 0.5}px Arial`;
+            ctx.fillStyle = '#FF0000'; // Kırmızı vurgu
+            ctx.textAlign = 'center';
+            // ctx.fillText('💀', x, y + size * 0.15); // Kafa Simgesi
+            
+            // Basit Kesişen Çizgiler (Gül Simgesi yerine)
+            ctx.strokeStyle = '#FF0000';
+            ctx.beginPath();
+            ctx.moveTo(x - size * 0.3, y - size * 0.3);
+            ctx.lineTo(x + size * 0.3, y + size * 0.3);
+            ctx.moveTo(x - size * 0.3, y + size * 0.3);
+            ctx.lineTo(x + size * 0.3, y - size * 0.3);
+            ctx.stroke();
+        }
+
+        function drawCorners() {
+            if (cornersDrawn) return;
+
+            const size = 50; 
+            const margin = 20;
+
+            // Köşe koordinatları ve açı ofsetleri
+            // Sol Üst
+            drawGothicCorner(margin, margin, size, 0); 
+            // Sağ Üst
+            drawGothicCorner(canvas.width - margin, margin, size, Math.PI / 2);
+            // Sol Alt
+            drawGothicCorner(margin, canvas.height - margin, size, Math.PI * 1.5); 
+            // Sağ Alt
+            drawGothicCorner(canvas.width - margin, canvas.height - margin, size, Math.PI); 
+
+            cornersDrawn = true;
+        }
+
+        // --- 2. Sayaç ve Saat Güncelleme Fonksiyonu ---
+        function updateAll() {
+            const now = new Date();
+
+            // Saat Güncelleme
+            const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+            const timeString = now.toLocaleTimeString('tr-TR', timeOptions);
+            document.getElementById('current-time').innerText = timeString;
+
+            // Sayaç Güncelleme
+            function calculateDuration(startDate) {
+                const diffMs = now - startDate;
+                if (diffMs < 0) return "Bu anın gelmesini bekliyoruz...";
+
+                const msInDay = 1000 * 60 * 60 * 24;
+                const msInHour = 1000 * 60 * 60;
+                const msInMinute = 1000 * 60;
+
+                const days = Math.floor(diffMs / msInDay);
+                const hours = Math.floor((diffMs % msInDay) / msInHour);
+                const minutes = Math.floor((diffMs % msInHour) / msInMinute);
+                const seconds = Math.floor((diffMs % msInMinute) / 1000);
+
+                return `${days} Gün, ${hours} Saat, ${minutes} Dakika, ${seconds} Saniye`;
+            }
+
+            document.getElementById('sevgili-counter').innerText = calculateDuration(sevgiliTarihi);
+            document.getElementById('tanisma-counter').innerText = calculateDuration(tanismaTarihi);
+            
+            // Canvas'ı her güncellemede yeniden çizmek gerekebilir, ama optimize etmek için sadece resize'da çiziyoruz.
+            drawCorners(); 
+        }
+
+        // Her saniye güncelle
+        setInterval(updateAll, 1000);
+        updateAll(); 
+    </script>
+
+</body>
+</html>
